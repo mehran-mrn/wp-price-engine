@@ -63,7 +63,7 @@ jobs:
           cat > "$RUNNER_TEMP/trace-activation.php" <<'PHP'
           <?php
           register_shutdown_function(static function () {
-              if (!function_exists('mrnpe_plugin')) {
+              if (!function_exists('mrnpe_plugin') || !is_plugin_active('mrn-gold-currency-pricing/mrn-price-engine.php')) {
                   echo 'Activation trace: ' . json_encode(array('error' => error_get_last(), 'included' => array_slice(get_included_files(), -12))) . PHP_EOL;
               }
           });
