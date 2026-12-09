@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -329,6 +329,15 @@ Bonbast, Hamyar Android, Metals Live, OK-EX.io, Parsijoo, Persian API, Taban Goh
 3. A Persian rate board displayed on a site with sample data.
 
 == Changelog ==
+
+= 1.5.0 =
+* New Persian catalog pricing workspace with previews, progress and per-product reports.
+* Filter bulk increases, decreases, rounding and scheduled discounts by category, active price range, product type, IDs, pricing method, profile and excluded rate sources.
+* Reusable gold profiles with fixed, per-gram or percentage wages and an explicit profit basis.
+* Dollar pricing profiles with automatic multipliers by base-price bands.
+* Rounding up, down or to nearest steps, custom price endings and optional price-band rules.
+* Native XLSX price-list export and validated import using stable product IDs and revision checks, including product variations.
+* Dynamic bulk changes persist in formulas across rate refreshes; existing formulas remain compatible.
 
 = 1.4.1 =
 * Remove nine rate-service adapters and their configuration and request endpoints.

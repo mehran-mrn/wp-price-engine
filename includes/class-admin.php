@@ -178,6 +178,7 @@ final class Admin {
 			'sources'   => array( self::PAGE . '-sources', __( 'منابع داده', 'mrn-gold-currency-pricing' ) ),
 			'display'   => array( self::PAGE . '-display', __( 'نمایش در سایت', 'mrn-gold-currency-pricing' ) ),
 			'settings'  => array( self::PAGE . '-settings', __( 'تنظیمات', 'mrn-gold-currency-pricing' ) ),
+			'catalog'   => array( self::PAGE . '-catalog', __( 'قیمت محصولات', 'mrn-gold-currency-pricing' ) ),
 		);
 		?>
 		<header class="mrnpe-admin__hero">

@@ -51,8 +51,10 @@ final class Plugin {
 		( new Shortcodes( $this->assets ) )->register();
 		( new Blocks() )->register();
 		( new REST_API( $this->assets, $this->providers ) )->register();
+			( new Price_Tools( $this->pricing, $this->assets ) )->register();
 
 		if ( class_exists( 'WooCommerce' ) ) {
+				( new Price_Sales( $this->pricing ) )->register();
 			( new WooCommerce_Integration( $this->assets, $this->pricing ) )->register();
 		} else {
 			add_action( 'admin_notices', array( $this, 'woocommerce_notice' ) );

@@ -19,6 +19,7 @@ runs:
       uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # 2.35.5
       with:
         php-version: '8.1'
+        extensions: zip, dom, xmlreader
         coverage: none
     - name: Check PHP syntax and run tests
       shell: bash
@@ -33,6 +34,7 @@ runs:
       run: |
         set -euo pipefail
         for script in assets/js/*.js; do node --check "$script"; done
+        node tests/test-pricing.js
     - name: Test release validation
       shell: bash
       run: python3 tests/test-release.py

@@ -9,6 +9,68 @@ permissions:
   contents: read
 
 jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.1'
+            wordpress: '6.6'
+            woocommerce: '9.5.2'
+          - php: '8.3'
+            wordpress: '7.2'
+            woocommerce: '11.3.1'
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test_password
+          MYSQL_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, zip, dom, xmlreader, mbstring
+          tools: wp-cli
+          coverage: none
+      - name: Install disposable WordPress and WooCommerce
+        shell: bash
+        env:
+          WP_VERSION: ${{ matrix.wordpress }}
+          WC_VERSION: ${{ matrix.woocommerce }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wordpress"
+          cd "$RUNNER_TEMP/wordpress"
+          wp core download --version="$WP_VERSION"
+          wp config create --dbname=wordpress_test --dbuser=root --dbpass=test_password --dbhost=127.0.0.1:3306
+          wp core install --url=http://localhost --title=CatalogTests --admin_user=admin --admin_password=test_admin_password --admin_email=test@example.test --skip-email
+          wp plugin install woocommerce --version="$WC_VERSION" --activate
+          wp eval 'delete_transient( "_wc_activation_redirect" );'
+          mkdir -p wp-content/plugins/mrn-gold-currency-pricing
+          for part in mrn-price-engine.php readme.txt guide-fa.txt LICENSE NOTICE.txt services.txt uninstall.php includes assets blocks; do
+            cp -R "$GITHUB_WORKSPACE/$part" wp-content/plugins/mrn-gold-currency-pricing/
+          done
+          wp plugin activate mrn-gold-currency-pricing
+          wp plugin is-active mrn-gold-currency-pricing
+          wp option update woocommerce_currency IRT
+          wp option update woocommerce_price_num_decimals 0
+          wp option update timezone_string Asia/Tehran
+      - name: Verify catalog operations on real WooCommerce products
+        shell: bash
+        env:
+          MRNPE_INTEGRATION_TESTS: '1'
+        run: wp --path="$RUNNER_TEMP/wordpress" eval-file "$GITHUB_WORKSPACE/tests/integration-catalog.php"
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

@@ -52,6 +52,17 @@ $forbidden = @(
 	'http://(?:api\.|[a-z0-9.-]+/api/)'
 )
 
+foreach ($testName in @('test-price-rules.php', 'test-price-workbook.php')) {
+	& php (Join-Path $pluginRoot "tests/$testName")
+	if ($LASTEXITCODE -ne 0) { $errors.Add("Failed: $testName") }
+}
+foreach ($scriptFile in (Get-ChildItem (Join-Path $pluginRoot 'assets/js') -Filter '*.js')) {
+	& node --check $scriptFile.FullName
+	if ($LASTEXITCODE -ne 0) { $errors.Add("JavaScript syntax: $($scriptFile.Name)") }
+}
+& node (Join-Path $pluginRoot 'tests/test-pricing.js')
+if ($LASTEXITCODE -ne 0) { $errors.Add('Pricing preview tests failed.') }
+
 $sourceFiles = @(
 	Get-ChildItem -LiteralPath $pluginRoot -File -Recurse |
 		Where-Object { $_.Extension -in @('.php', '.js') -and $_.FullName -notmatch '[\\/]tests[\\/]' }
