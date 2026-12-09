@@ -56,19 +56,12 @@ jobs:
           wp config create --dbname=wordpress_test --dbuser=root --dbpass=test_password --dbhost=127.0.0.1:3306
           wp core install --url=http://localhost --title=CatalogTests --admin_user=admin --admin_password=test_admin_password --admin_email=test@example.test --skip-email
           wp plugin install woocommerce --version="$WC_VERSION" --activate
+          wp eval 'delete_transient( "_wc_activation_redirect" );'
           mkdir -p wp-content/plugins/mrn-gold-currency-pricing
           for part in mrn-price-engine.php readme.txt guide-fa.txt LICENSE NOTICE.txt services.txt uninstall.php includes assets blocks; do
             cp -R "$GITHUB_WORKSPACE/$part" wp-content/plugins/mrn-gold-currency-pricing/
           done
-          cat > "$RUNNER_TEMP/trace-activation.php" <<'PHP'
-          <?php
-          register_shutdown_function(static function () {
-              if (!function_exists('mrnpe_plugin') || !is_plugin_active('mrn-gold-currency-pricing/mrn-price-engine.php')) {
-                  echo 'Activation trace: ' . json_encode(array('error' => error_get_last(), 'included' => array_slice(get_included_files(), -12))) . PHP_EOL;
-              }
-          });
-          PHP
-          wp --require="$RUNNER_TEMP/trace-activation.php" plugin activate mrn-gold-currency-pricing --debug
+          wp plugin activate mrn-gold-currency-pricing
           wp plugin is-active mrn-gold-currency-pricing
           wp option update woocommerce_currency IRT
           wp option update woocommerce_price_num_decimals 0
