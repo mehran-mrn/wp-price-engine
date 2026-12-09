@@ -110,6 +110,8 @@ final class Activator {
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( 'mrnpe_refresh_rates' );
 		wp_clear_scheduled_hook( 'mrnpe_recalculate_products' );
+		wp_unschedule_hook( 'mrnpe_price_job' );
+		delete_option( 'mrnpe_price_job_lock' );
 		delete_transient( 'mrnpe_refresh_lock' );
 		delete_transient( 'mrnpe_recalculation_lock' );
 	}

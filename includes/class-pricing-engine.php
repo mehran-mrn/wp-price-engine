@@ -24,12 +24,13 @@ final class Pricing_Engine {
 	 * @param int $product_id Product or variation ID.
 	 * @return array<string, mixed>
 	 */
-	public function config( int $product_id ): array {
-		return array(
+	public function config( int $product_id, array $overrides = array() ): array {
+		$get = static fn( string $key ) => $overrides[ $key ] ?? get_post_meta( $product_id, self::META_PREFIX . $key, true );
+		$config = array(
 			'enabled'         => 'yes' === get_post_meta( $product_id, self::META_PREFIX . 'enabled', true ),
 			'asset_id'        => absint( get_post_meta( $product_id, self::META_PREFIX . 'asset_id', true ) ),
-			'quantity'        => (float) ( get_post_meta( $product_id, self::META_PREFIX . 'quantity', true ) ?: 1 ),
-			'multiplier'      => (float) ( get_post_meta( $product_id, self::META_PREFIX . 'multiplier', true ) ?: 1 ),
+			'quantity'        => '' === $get( 'quantity' ) ? 1 : (float) $get( 'quantity' ),
+			'multiplier'      => '' === $get( 'multiplier' ) ? 1 : (float) $get( 'multiplier' ),
 			'percentage'      => (float) get_post_meta( $product_id, self::META_PREFIX . 'percentage', true ),
 			'fixed'           => (float) get_post_meta( $product_id, self::META_PREFIX . 'fixed', true ),
 			'rounding_step'   => (float) ( get_post_meta( $product_id, self::META_PREFIX . 'rounding_step', true ) ?: Settings::get( 'default_rounding_step', 0 ) ),
@@ -38,6 +39,31 @@ final class Pricing_Engine {
 			'sale_percentage' => (float) get_post_meta( $product_id, self::META_PREFIX . 'sale_percentage', true ),
 			'sale_fixed'      => (float) get_post_meta( $product_id, self::META_PREFIX . 'sale_fixed', true ),
 		);
+		$config['profile_id'] = (string) $get( 'profile_id' );
+		$profile = Pricing_Profiles::all()[ $config['profile_id'] ] ?? array();
+		$config['profile_missing'] = '' !== $config['profile_id'] && ! $profile;
+		$config = array_merge( $config, $profile );
+		if ( 'yes' === $get( 'profile_override' ) && 'gold' === ( $config['kind'] ?? '' ) ) {
+			foreach ( array( 'wage_type', 'wage', 'profit', 'profit_base' ) as $key ) {
+				if ( '' !== $get( $key ) ) {
+					$config[ $key ] = $get( $key );
+				}
+			}
+		}
+		if ( ! $profile || 'yes' === $get( 'rounding_override' ) ) {
+			foreach ( array( 'rounding_step', 'rounding_mode', 'rounding_offset', 'rounding_rules' ) as $key ) {
+				$value = $get( $key );
+				$config[ $key ] = '' === $value ? Settings::get( 'default_' . $key, 'rounding_mode' === $key ? 'nearest' : ( 'rounding_rules' === $key ? array() : 0 ) ) : $value;
+			}
+		}
+		$config['adjustment_factor'] = '' === $get( 'adjustment_factor' ) ? 1 : (float) $get( 'adjustment_factor' );
+		$config['adjustment_fixed'] = (float) $get( 'adjustment_fixed' );
+		foreach ( array( 'sale_enabled', 'sale_percentage', 'sale_fixed' ) as $key ) {
+			$config[ $key ] = 'sale_enabled' === $key ? 'yes' === $get( $key ) : (float) $get( $key );
+		}
+		$config['sale_start'] = (int) $get( 'sale_start' );
+		$config['sale_end'] = (int) $get( 'sale_end' );
+		return $config;
 	}
 
 	/**
@@ -46,11 +72,14 @@ final class Pricing_Engine {
 	 * @param int $product_id Product or variation ID.
 	 * @return array<string, mixed>|\WP_Error
 	 */
-	public function calculate( int $product_id ): array|\WP_Error {
-		$config = $this->config( $product_id );
+	public function calculate( int $product_id, array $overrides = array() ): array|\WP_Error {
+		$config = $this->config( $product_id, $overrides );
 
 		if ( ! $config['enabled'] ) {
 			return new \WP_Error( 'mrnpe_not_dynamic', __( 'قیمت‌گذاری پویا برای این محصول فعال نیست.', 'mrn-gold-currency-pricing' ) );
+		}
+		if ( $config['profile_missing'] ) {
+			return new \WP_Error( 'mrnpe_profile_missing', __( 'الگوی قیمت‌گذاری محصول پیدا نشد.', 'mrn-gold-currency-pricing' ) );
 		}
 
 		$asset = $this->assets->find( (int) $config['asset_id'] );
@@ -105,6 +134,8 @@ final class Pricing_Engine {
 		$product->set_regular_price( wc_format_decimal( $result['regular'] ) );
 		$product->set_sale_price( null !== $result['sale'] ? wc_format_decimal( $result['sale'] ) : '' );
 		$product->set_price( wc_format_decimal( $result['current'] ) );
+		$product->set_date_on_sale_from( $result['config']['sale_start'] ?: null );
+		$product->set_date_on_sale_to( $result['config']['sale_end'] ?: null );
 		$product->update_meta_data( self::META_PREFIX . 'last_calculated', time() );
 		$product->update_meta_data( self::META_PREFIX . 'rate_snapshot', (float) $result['rate'] );
 		$product->save();

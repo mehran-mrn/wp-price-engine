@@ -79,6 +79,7 @@ final class WooCommerce_Integration {
 					'description' => __( 'قیمت‌های ثابت محصول با فرمول زیر جایگزین می‌شوند.', 'mrn-gold-currency-pricing' ),
 				)
 			);
+			$this->profile_controls( (int) $post->ID, 'mrnpe_formula', $config );
 			$this->render_formula_fields( (int) $post->ID, '', $config );
 			?>
 			<div class="mrnpe-formula-preview" data-mrnpe-preview>
@@ -105,7 +106,7 @@ final class WooCommerce_Integration {
 				<input type="checkbox" name="mrnpe_variation[<?php echo esc_attr( (string) $loop ); ?>][enabled]" value="yes" <?php checked( $config['enabled'] ); ?>>
 				<?php esc_html_e( 'قیمت‌گذاری پویای این متغیر', 'mrn-gold-currency-pricing' ); ?>
 			</label>
-			<?php $this->render_variation_formula_fields( $loop, $config ); ?>
+			<?php $this->profile_controls( (int) $variation->ID, 'mrnpe_variation[' . $loop . ']', $config ); $this->render_variation_formula_fields( $loop, $config ); ?>
 		</div>
 		<?php
 	}
@@ -140,14 +141,14 @@ final class WooCommerce_Integration {
 		woocommerce_wp_text_input(
 			array(
 				'id'                => '_mrnpe_quantity',
-				'label'             => __( 'مقدار / وزن', 'mrn-gold-currency-pricing' ),
+					'label'             => __( 'وزن / مقدار پایه', 'mrn-gold-currency-pricing' ),
 				'value'             => $config['quantity'],
 				'type'              => 'number',
 				'custom_attributes' => array(
 					'min'  => '0',
 					'step' => '0.000001',
 				),
-				'description'       => __( 'مثال: 1.43 گرم', 'mrn-gold-currency-pricing' ),
+					'description'       => __( 'برای طلا: وزن به گرم؛ برای الگوی دلاری: قیمت یک واحد محصول به دلار.', 'mrn-gold-currency-pricing' ),
 			)
 		);
 		woocommerce_wp_text_input(
@@ -202,6 +203,7 @@ final class WooCommerce_Integration {
 				'label'   => __( 'روش گرد کردن', 'mrn-gold-currency-pricing' ),
 				'value'   => $config['rounding_mode'],
 				'options' => array(
+					'none'    => __( 'بدون گرد کردن', 'mrn-gold-currency-pricing' ),
 					'nearest' => __( 'نزدیک‌ترین', 'mrn-gold-currency-pricing' ),
 					'up'      => __( 'همیشه رو به بالا', 'mrn-gold-currency-pricing' ),
 					'down'    => __( 'همیشه رو به پایین', 'mrn-gold-currency-pricing' ),
@@ -281,6 +283,7 @@ final class WooCommerce_Integration {
 			<?php endforeach; ?>
 			<label><?php esc_html_e( 'گرد کردن', 'mrn-gold-currency-pricing' ); ?>
 				<select name="<?php echo esc_attr( $name . '[rounding_mode]' ); ?>">
+						<option value="none" <?php selected( $config['rounding_mode'], 'none' ); ?>><?php esc_html_e( 'بدون گرد کردن', 'mrn-gold-currency-pricing' ); ?></option>
 					<option value="nearest" <?php selected( $config['rounding_mode'], 'nearest' ); ?>><?php esc_html_e( 'نزدیک‌ترین', 'mrn-gold-currency-pricing' ); ?></option>
 					<option value="up" <?php selected( $config['rounding_mode'], 'up' ); ?>><?php esc_html_e( 'رو به بالا', 'mrn-gold-currency-pricing' ); ?></option>
 					<option value="down" <?php selected( $config['rounding_mode'], 'down' ); ?>><?php esc_html_e( 'رو به پایین', 'mrn-gold-currency-pricing' ); ?></option>
@@ -336,6 +339,33 @@ final class WooCommerce_Integration {
 	 * @return void
 	 */
 	private function save_meta( int $product_id, array $data, string $field_prefix = '_' ): void {
+			$data = array_merge( $data, isset( $data['mrnpe_formula'] ) && is_array( $data['mrnpe_formula'] ) ? $data['mrnpe_formula'] : array() );
+			$profile_id = sanitize_key( $data['profile_id'] ?? '' );
+			if ( $profile_id && ! isset( Pricing_Profiles::all()[ $profile_id ] ) ) { return; }
+			try {
+				$rounding = Pricing_Profiles::rounding( array( 'rounding_step' => $data[ $field_prefix . 'mrnpe_rounding_step' ] ?? $data['rounding_step'] ?? 0, 'rounding_mode' => $data[ $field_prefix . 'mrnpe_rounding_mode' ] ?? $data['rounding_mode'] ?? 'nearest', 'rounding_offset' => $data['rounding_offset'] ?? 0 ) );
+				$wage = Price_Number::parse( $data['wage'] ?? 0 );
+				$profit = Price_Number::parse( $data['profit'] ?? 0, 0, 1000 );
+				$dates = array();
+				foreach ( array( 'start', 'end' ) as $key ) {
+					$input = trim( (string) ( $data[ 'sale_' . $key ] ?? '' ) );
+					$date = '' === $input ? null : \DateTimeImmutable::createFromFormat( '!Y-m-d\TH:i', $input, wp_timezone() );
+					if ( false === $date || ( $date && $date->format( 'Y-m-d\TH:i' ) !== $input ) ) { throw new \InvalidArgumentException( 'زمان تخفیف معتبر نیست.' ); }
+					$dates[ $key ] = $date ? $date->getTimestamp() : 0;
+				}
+				if ( $dates['end'] && $dates['start'] && $dates['end'] <= $dates['start'] ) { throw new \InvalidArgumentException( 'پایان تخفیف باید بعد از شروع باشد.' ); }
+			} catch ( \InvalidArgumentException $error ) {
+				if ( class_exists( '\WC_Admin_Meta_Boxes' ) ) { \WC_Admin_Meta_Boxes::add_error( $error->getMessage() ); }
+				return;
+			}
+			update_post_meta( $product_id, '_mrnpe_profile_id', $profile_id );
+			update_post_meta( $product_id, '_mrnpe_profile_override', empty( $data['profile_override'] ) ? 'no' : 'yes' );
+			update_post_meta( $product_id, '_mrnpe_wage_type', in_array( $data['wage_type'] ?? '', array( 'fixed', 'per_unit', 'percent' ), true ) ? $data['wage_type'] : 'fixed' );
+			update_post_meta( $product_id, '_mrnpe_wage', $wage );
+			update_post_meta( $product_id, '_mrnpe_profit', $profit );
+			update_post_meta( $product_id, '_mrnpe_profit_base', 'material' === ( $data['profit_base'] ?? '' ) ? 'material' : 'with_wage' );
+			update_post_meta( $product_id, '_mrnpe_rounding_override', empty( $data['rounding_override'] ) ? 'no' : 'yes' );
+			update_post_meta( $product_id, '_mrnpe_rounding_offset', $rounding['rounding_offset'] );
 		$source = array();
 		foreach ( array( 'enabled', 'asset_id', 'quantity', 'multiplier', 'percentage', 'fixed', 'rounding_step', 'rounding_mode', 'sale_enabled', 'sale_percentage', 'sale_fixed' ) as $field ) {
 			$request_key      = $field_prefix . 'mrnpe_' . $field;
@@ -349,11 +379,30 @@ final class WooCommerce_Integration {
 		update_post_meta( $product_id, '_mrnpe_percentage', (float) $source['percentage'] );
 		update_post_meta( $product_id, '_mrnpe_fixed', (float) $source['fixed'] );
 		update_post_meta( $product_id, '_mrnpe_rounding_step', max( 0, (float) $source['rounding_step'] ) );
-		update_post_meta( $product_id, '_mrnpe_rounding_mode', in_array( $source['rounding_mode'], array( 'nearest', 'up', 'down' ), true ) ? $source['rounding_mode'] : 'nearest' );
+			update_post_meta( $product_id, '_mrnpe_rounding_mode', $rounding['rounding_mode'] );
 		update_post_meta( $product_id, '_mrnpe_sale_enabled', 'yes' === $source['sale_enabled'] ? 'yes' : 'no' );
 		update_post_meta( $product_id, '_mrnpe_sale_percentage', max( 0, min( 100, (float) $source['sale_percentage'] ) ) );
-		update_post_meta( $product_id, '_mrnpe_sale_fixed', max( 0, (float) $source['sale_fixed'] ) );
+			update_post_meta( $product_id, '_mrnpe_sale_fixed', max( 0, (float) $source['sale_fixed'] ) );
+			foreach ( array( 'start', 'end' ) as $key ) {
+				if ( isset( $data[ 'sale_' . $key ] ) ) {
+					update_post_meta( $product_id, '_mrnpe_sale_' . $key, $dates[ $key ] );
+				}
+			}
 	}
+
+		private function profile_controls( int $product_id, string $name, array $config ): void {
+			$profiles = array( '' => 'فرمول ساده (فعلی)' );
+			foreach ( Pricing_Profiles::all() as $id => $profile ) { $profiles[ $id ] = $profile['name']; }
+			?>
+			<div class="mrnpe-formula-controls" data-formula-controls data-config="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
+				<?php Price_Tools::select_field( $name . '[profile_id]', 'الگوی قیمت‌گذاری', $profiles, $config['profile_id'] ); ?>
+				<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=mrnpe-pricing-catalog&profile=' ) ); ?>" target="_blank" rel="noopener">مدیریت الگوهای طلا و دلار بازه‌ای ↗</a></p>
+				<details data-gold-overrides><summary>اجرت و سود اختصاصی این محصول</summary><label class="mrnpe-inline-check"><input type="checkbox" name="<?php echo esc_attr( $name . '[profile_override]' ); ?>" value="1" <?php checked( 'yes', get_post_meta( $product_id, '_mrnpe_profile_override', true ) ); ?>> جایگزینی مقادیر الگو برای این محصول</label><div class="mrnpe-catalog-grid"><?php Price_Tools::gold_fields( $name, $config ); ?></div></details>
+				<details data-product-rounding><summary>گرد کردن اختصاصی و زمان تخفیف</summary><label class="mrnpe-inline-check"><input type="checkbox" name="<?php echo esc_attr( $name . '[rounding_override]' ); ?>" value="1" <?php checked( 'yes', get_post_meta( $product_id, '_mrnpe_rounding_override', true ) ); ?>> استفاده از گرد کردن محصول به‌جای الگو</label><label>پایان قیمت در هر گام<input type="number" min="0" step="0.000001" name="<?php echo esc_attr( $name . '[rounding_offset]' ); ?>" value="<?php echo esc_attr( $config['rounding_offset'] ?? 0 ); ?>"></label><div class="mrnpe-catalog-grid"><?php foreach ( array( 'start' => 'شروع تخفیف پویا', 'end' => 'پایان تخفیف پویا' ) as $key => $label ) : ?><label><?php echo esc_html( $label ); ?><input type="datetime-local" name="<?php echo esc_attr( $name . '[sale_' . $key . ']' ); ?>" value="<?php echo esc_attr( empty( $config[ 'sale_' . $key ] ) ? '' : wp_date( 'Y-m-d\TH:i', (int) $config[ 'sale_' . $key ] ) ); ?>"></label><?php endforeach; ?></div></details>
+				<p class="mrnpe-catalog-hint" data-profile-hint></p>
+			</div>
+			<?php
+		}
 
 	/**
 	 * Return a live local calculation for WooCommerce reads.
@@ -373,7 +422,7 @@ final class WooCommerce_Integration {
 			return wc_format_decimal( $result['regular'] );
 		}
 		if ( str_ends_with( $filter, '_sale_price' ) ) {
-			return null !== $result['sale'] ? wc_format_decimal( $result['sale'] ) : '';
+			return $result['sale_active'] ? wc_format_decimal( $result['sale'] ) : '';
 		}
 		return wc_format_decimal( $result['current'] );
 	}
@@ -437,6 +486,9 @@ final class WooCommerce_Integration {
 			'quantity'          => (float) $result['quantity'],
 			'price'             => (float) $result['current'],
 			'captured_at'       => time(),
+			'formula'           => $result['config'],
+			'wage'              => $result['wage'],
+			'profit'            => $result['profit'],
 		);
 		return $cart_item_data;
 	}
@@ -528,6 +580,7 @@ final class WooCommerce_Integration {
 					);
 					?>
 				</small>
+				<?php if ( 'gold' === ( $result['config']['kind'] ?? '' ) ) : ?><small><?php echo wp_kses_post( 'ارزش طلا: ' . wc_price( $result['material'] ) . ' · اجرت: ' . wc_price( $result['wage'] ) . ' · سود: ' . wc_price( $result['profit'] ) ); ?></small><?php endif; ?>
 			</div>
 		</div>
 		<?php

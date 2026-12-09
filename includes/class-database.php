@@ -10,7 +10,7 @@ namespace MRNPE\Price_Engine;
 defined( 'ABSPATH' ) || exit;
 
 final class Database {
-	public const VERSION = '1.0.0';
+	public const VERSION = '1.1.0';
 
 	/**
 	 * Return a plugin table name.
@@ -37,6 +37,31 @@ final class Database {
 		$assets  = $this->table( 'assets' );
 		$history = $this->table( 'rate_history' );
 		$logs    = $this->table( 'logs' );
+		$jobs = $this->table( 'price_jobs' );
+		$items = $this->table( 'price_items' );
+		dbDelta( "CREATE TABLE {$jobs} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			user_id bigint(20) unsigned NOT NULL,
+			status varchar(20) NOT NULL DEFAULT 'building',
+			kind varchar(20) NOT NULL,
+			config longtext NOT NULL,
+			scan_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			created_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY user_status (user_id,status)
+		) {$charset};" );
+		dbDelta( "CREATE TABLE {$items} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			job_id bigint(20) unsigned NOT NULL,
+			product_id bigint(20) unsigned NOT NULL,
+			status varchar(20) NOT NULL DEFAULT 'pending',
+			before_data longtext NOT NULL,
+			after_data longtext NOT NULL,
+			message text NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY job_product (job_id,product_id),
+			KEY job_status (job_id,status)
+		) {$charset};" );
 
 		dbDelta(
 			"CREATE TABLE {$assets} (
@@ -144,5 +169,7 @@ final class Database {
 
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE recorded_at < %s', $this->table( 'rate_history' ), $cutoff ) );
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', $this->table( 'logs' ), $cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE job_id IN (SELECT id FROM %i WHERE created_at < %s AND status NOT IN ('building','applying'))", $this->table( 'price_items' ), $this->table( 'price_jobs' ), $cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE created_at < %s AND status NOT IN ('building','applying')", $this->table( 'price_jobs' ), $cutoff ) );
 	}
 }
