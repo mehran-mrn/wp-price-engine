@@ -46,6 +46,8 @@ delete_option( 'mrnpe_settings' );
 delete_option( 'mrnpe_price_profiles' );
 delete_option( 'mrnpe_price_job_lock' );
 wp_unschedule_hook( 'mrnpe_price_job' );
+wp_unschedule_hook( 'mrnpe_sale_boundary' );
+if ( function_exists( 'as_unschedule_all_actions' ) ) { as_unschedule_all_actions( 'mrnpe_sale_boundary', null, 'mrnpe-sales' ); }
 delete_option( 'mrnpe_providers' );
 delete_option( 'mrnpe_provider_state' );
 delete_option( 'mrnpe_provider_migration_count' );

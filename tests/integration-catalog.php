@@ -71,6 +71,11 @@ close_price( 484, $pricing->calculate( $d )['regular'], 'Increase survives excha
 $start = wp_date( 'Y-m-d\TH:i', time() + 600 ); $end = wp_date( 'Y-m-d\TH:i', time() + 1200 );
 $id = run_job( $jobs, 'bulk', array( 'include' => (string) $b ), array( 'operation' => 'discount_percent', 'value' => 20, 'start' => $start, 'end' => $end ) ); apply_job( $jobs, $id );
 $product = wc_get_product( $b ); close_price( 2000, (float) $product->get_sale_price( 'edit' ), 'Scheduled static discount stored' ); verify( ! $product->is_on_sale(), 'Future discount is not active early' );
+$sales = new MRNPE\Price_Engine\Price_Sales( $pricing );
+verify( (bool) as_next_scheduled_action( 'mrnpe_sale_boundary', array( $b, 'start' ), 'mrnpe-sales' ), 'Sale start has an individual scheduled event' );
+update_post_meta( $b, '_sale_price_dates_from', time() - 10 ); clean_post_cache( $b ); $sales->boundary( $b, 'start' ); close_price( 2000, (float) wc_get_product( $b )->get_price( 'edit' ), 'Static sale starts at its boundary' );
+update_post_meta( $b, '_sale_price_dates_to', time() - 1 ); clean_post_cache( $b ); $sales->boundary( $b, 'end' ); close_price( 2500, (float) wc_get_product( $b )->get_price( 'edit' ), 'Static sale ends at its boundary' );
+verify( '' === wc_get_product( $b )->get_sale_price( 'edit' ), 'Expired static sale is cleared' );
 $id = run_job( $jobs, 'bulk', array( 'include' => (string) $g, 'pricing' => 'gold' ), array( 'operation' => 'discount_percent', 'value' => 10, 'start' => $start, 'end' => $end ) ); apply_job( $jobs, $id ); close_price( 242, $pricing->calculate( $g )['current'], 'Future dynamic discount inactive' );
 update_post_meta( $g, '_mrnpe_sale_start', time() - 10 ); close_price( 217.8, $pricing->calculate( $g )['current'], 'Dynamic discount becomes active' );
 update_post_meta( $g, '_mrnpe_sale_end', time() - 1 ); close_price( 242, $pricing->calculate( $g )['current'], 'Dynamic discount expires' );
