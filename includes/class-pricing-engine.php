@@ -63,6 +63,7 @@ final class Pricing_Engine {
 		}
 		$config['sale_start'] = (int) $get( 'sale_start' );
 		$config['sale_end'] = (int) $get( 'sale_end' );
+		$config['sale_rounding'] = is_array( $get( 'sale_rounding' ) ) ? $get( 'sale_rounding' ) : array();
 		return $config;
 	}
 

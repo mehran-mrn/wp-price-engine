@@ -18,7 +18,7 @@ final class Pricing_Formula {
 	 *
 	 * @param float                $rate Local asset rate.
 	 * @param array<string, mixed> $config Product configuration.
-	 * @return array<string, float|null>
+	 * @return array<string, float|bool|null>
 	 */
 	public static function calculate( float $rate, array $config ): array {
 		$quantity   = max( 0, (float) ( $config['quantity'] ?? 1 ) );
@@ -55,7 +55,7 @@ final class Pricing_Formula {
 			$sale_percentage = max( 0, min( 100, (float) ( $config['sale_percentage'] ?? 0 ) ) );
 			$sale_fixed      = max( 0, (float) ( $config['sale_fixed'] ?? 0 ) );
 			$candidate       = $regular - ( $regular * $sale_percentage / 100 ) - $sale_fixed;
-			$candidate       = self::round_price( max( 0, $candidate ), $config );
+			$candidate       = self::round_price( max( 0, $candidate ), ! empty( $config['sale_rounding'] ) ? $config['sale_rounding'] : $config );
 
 			if ( $candidate >= 0 && $candidate < $regular ) {
 				$sale = $candidate;

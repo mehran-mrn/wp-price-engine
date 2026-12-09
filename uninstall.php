@@ -35,7 +35,7 @@ $mrnpe_meta_keys = array(
 	'_mrnpe_rate_snapshot',
 	'_mrnpe_profile_id', '_mrnpe_profile_override', '_mrnpe_wage_type', '_mrnpe_wage', '_mrnpe_profit', '_mrnpe_profit_base',
 	'_mrnpe_rounding_override', '_mrnpe_rounding_offset', '_mrnpe_rounding_rules',
-	'_mrnpe_sale_start', '_mrnpe_sale_end', '_mrnpe_adjustment_factor', '_mrnpe_adjustment_fixed', '_mrnpe_price_job',
+	'_mrnpe_sale_start', '_mrnpe_sale_end', '_mrnpe_sale_rounding', '_mrnpe_adjustment_factor', '_mrnpe_adjustment_fixed', '_mrnpe_price_job',
 );
 
 foreach ( $mrnpe_meta_keys as $mrnpe_meta_key ) {

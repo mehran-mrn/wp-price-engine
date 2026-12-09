@@ -26,7 +26,8 @@
 		const regular = roundPrice( Math.max( 0, raw * factor + adjustment ), config );
 		let sale = null;
 		if ( config.sale_enabled ) {
-			const candidate = roundPrice( Math.max( 0, regular - regular * Math.min( 100, Math.max( 0, Number( config.sale_percentage || 0 ) ) ) / 100 - Number( config.sale_fixed || 0 ) ), config );
+			const saleRule = Object.keys( config.sale_rounding || {} ).length ? config.sale_rounding : config;
+			const candidate = roundPrice( Math.max( 0, regular - regular * Math.min( 100, Math.max( 0, Number( config.sale_percentage || 0 ) ) ) / 100 - Number( config.sale_fixed || 0 ) ), saleRule );
 			if ( candidate >= 0 && candidate < regular ) { sale = candidate; }
 		}
 		const now = Number( config.now ?? Date.now() / 1000 );

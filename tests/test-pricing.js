@@ -10,6 +10,8 @@ near( 1011.01, math.calculate( 100, { kind: 'tiered', quantity: 10.01, tiers } )
 const gold = { kind: 'gold', quantity: 2, wage_type: 'per_unit', wage: 10, profit: 10, profit_base: 'with_wage' };
 near( 242, math.calculate( 100, gold ).regular );
 near( 240, math.calculate( 100, { ...gold, profit_base: 'material' } ).regular );
+const promotion = math.calculate( 100, { ...gold, sale_enabled: true, sale_percentage: 10, sale_rounding: { rounding_step: 100, rounding_mode: 'nearest' } } );
+near( 242, promotion.regular ); near( 200, promotion.sale );
 near( 0, math.calculate( 100, { quantity: 0 } ).regular );
 near( 2900, math.round( 2510, { rounding_step: 1000, rounding_offset: 900, rounding_mode: 'up' } ) );
 near( 1900, math.round( 2510, { rounding_step: 1000, rounding_offset: 900, rounding_mode: 'down' } ) );

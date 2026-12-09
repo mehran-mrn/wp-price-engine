@@ -3,7 +3,7 @@
 namespace MRNPE\Price_Engine;
 
 final class Price_Jobs {
-	public const META = array( 'enabled', 'asset_id', 'quantity', 'multiplier', 'percentage', 'fixed', 'profile_id', 'profile_override', 'wage_type', 'wage', 'profit', 'profit_base', 'rounding_override', 'rounding_step', 'rounding_mode', 'rounding_offset', 'rounding_rules', 'sale_enabled', 'sale_percentage', 'sale_fixed', 'sale_start', 'sale_end', 'adjustment_factor', 'adjustment_fixed' );
+	public const META = array( 'enabled', 'asset_id', 'quantity', 'multiplier', 'percentage', 'fixed', 'profile_id', 'profile_override', 'wage_type', 'wage', 'profit', 'profit_base', 'rounding_override', 'rounding_step', 'rounding_mode', 'rounding_offset', 'rounding_rules', 'sale_enabled', 'sale_percentage', 'sale_fixed', 'sale_start', 'sale_end', 'sale_rounding', 'adjustment_factor', 'adjustment_fixed' );
 	private string $jobs;
 	private string $items;
 
@@ -127,16 +127,19 @@ final class Price_Jobs {
 			}
 			if ( str_starts_with( $kind, 'discount' ) || 'clear_discount' === $kind ) {
 				$meta += array( 'sale_enabled' => 'clear_discount' === $kind ? 'no' : 'yes', 'sale_percentage' => 'discount_percent' === $kind ? $operation['value'] : 0, 'sale_fixed' => 'discount_fixed' === $kind ? $operation['value'] : 0, 'sale_start' => $operation['start'], 'sale_end' => $operation['end'] );
+				$meta['sale_rounding'] = $operation['use_rounding'] ? array_intersect_key( $operation, array_flip( array( 'rounding_step', 'rounding_mode', 'rounding_offset', 'rounding_rules' ) ) ) : array();
 			}
-			if ( $operation['use_rounding'] ) {
+			if ( $operation['use_rounding'] && ! str_starts_with( $kind, 'discount' ) && 'clear_discount' !== $kind ) {
 				$meta += array_intersect_key( $operation, array_flip( array( 'rounding_step', 'rounding_mode', 'rounding_offset', 'rounding_rules' ) ) );
 				$meta['rounding_override'] = 'yes';
+				$meta['sale_rounding'] = array();
 			}
 			$result = $this->pricing->calculate( $before['id'], $meta );
 			if ( is_wp_error( $result ) ) { throw new \RuntimeException( $result->get_error_message() ); }
 			$after = array( 'regular' => wc_format_decimal( $result['regular'] ), 'sale' => null === $result['sale'] ? '' : wc_format_decimal( $result['sale'] ), 'start' => $result['config']['sale_start'], 'end' => $result['config']['sale_end'], 'current' => $result['current'], 'meta' => $meta );
 		} else {
 			foreach ( array( 'regular', 'sale' ) as $key ) {
+				if ( ! in_array( $kind, array( 'percent', 'fixed', 'round' ), true ) ) { continue; }
 				if ( '' === $after[ $key ] || ( 'both' !== $operation['scope'] && $key !== $operation['scope'] ) ) { continue; }
 				$value = (float) $after[ $key ];
 				$value = match ( $kind ) { 'percent' => $value * ( 1 + $operation['value'] / 100 ), 'fixed' => $value + $operation['value'], default => $value };
