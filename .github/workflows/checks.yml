@@ -56,8 +56,12 @@ jobs:
           wp config create --dbname=wordpress_test --dbuser=root --dbpass=test_password --dbhost=127.0.0.1:3306
           wp core install --url=http://localhost --title=CatalogTests --admin_user=admin --admin_password=test_admin_password --admin_email=test@example.test --skip-email
           wp plugin install woocommerce --version="$WC_VERSION" --activate
-          ln -s "$GITHUB_WORKSPACE" wp-content/plugins/mrn-gold-currency-pricing
+          mkdir -p wp-content/plugins/mrn-gold-currency-pricing
+          for part in mrn-price-engine.php readme.txt guide-fa.txt LICENSE NOTICE.txt services.txt uninstall.php includes assets blocks; do
+            cp -R "$GITHUB_WORKSPACE/$part" wp-content/plugins/mrn-gold-currency-pricing/
+          done
           wp plugin activate mrn-gold-currency-pricing
+          wp plugin is-active mrn-gold-currency-pricing
           wp option update woocommerce_currency IRT
           wp option update woocommerce_price_num_decimals 0
           wp option update timezone_string Asia/Tehran
