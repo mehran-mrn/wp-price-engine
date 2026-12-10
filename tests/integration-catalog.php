@@ -70,6 +70,8 @@ $wpdb->update( $wpdb->prefix . 'mrnpe_assets', array( 'value' => 200 ), array( '
 close_price( 484, $pricing->calculate( $d )['regular'], 'Increase survives exchange-rate refresh' );
 $id = run_job( $jobs, 'bulk', array( 'include' => (string) $d, 'pricing' => 'dynamic' ), array( 'operation' => 'recalculate' ) );
 verify( ( $jobs->report( $id )['counts']['pending'] ?? 0 ) === 1, 'Scoped recalculation previews only the selected product' );
+close_price( 242, (float) $jobs->report( $id )['rows'][0]['before']['regular_display'], 'Recalculation preview shows the old stored price' );
+close_price( 484, (float) $jobs->report( $id )['rows'][0]['after']['regular'], 'Recalculation preview shows the newly calculated price' );
 apply_job( $jobs, $id );
 close_price( 484, (float) wc_get_product( $d )->get_regular_price( 'edit' ), 'Scoped recalculation persists the current rate' );
 close_price( 1100, (float) wc_get_product( $a )->get_regular_price( 'edit' ), 'Scoped recalculation leaves unrelated products unchanged' );

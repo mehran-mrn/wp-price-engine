@@ -33,7 +33,7 @@
 		const rows = one( '[data-job-rows]' ); rows.replaceChildren();
 		report.rows.forEach( row => {
 			const tr = document.createElement( 'tr' );
-			const values = [ '#' + row.id + ' · ' + ( row.before.name || '' ), money( row.before.regular ) + ' ← ' + money( row.after.regular ?? row.after.regular_price ), money( row.before.sale ) + ' ← ' + money( row.after.sale ?? row.after.sale_price ), row.message || labels[ row.status ] || row.status ];
+				const values = [ '#' + row.id + ' · ' + ( row.before.name || '' ), money( row.before.regular_display ?? row.before.regular ) + ' ← ' + money( row.after.regular ?? row.after.regular_price ), money( row.before.sale_display ?? row.before.sale ) + ' ← ' + money( row.after.sale ?? row.after.sale_price ), row.message || labels[ row.status ] || row.status ];
 			values.forEach( value => { const td = document.createElement( 'td' ); td.textContent = value; tr.append( td ); } );
 			if ( row.status === 'error' ) { tr.classList.add( 'is-error' ); }
 			rows.append( tr );

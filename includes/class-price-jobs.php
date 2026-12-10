@@ -307,7 +307,13 @@ final class Price_Jobs {
 			if ( ! $row && ( ( null !== $config['filters']['min'] && $before['current'] < $config['filters']['min'] ) || ( null !== $config['filters']['max'] && $before['current'] > $config['filters']['max'] ) ) ) { return; }
 			if ( 'export' === $job->kind ) { $after = $this->export_row( $before ); $status = 'done'; }
 			elseif ( $row ) { $after = $this->import_plan( $before, json_decode( $row->after_data, true ) ); }
-			else { $after = $this->plan( $before, $config['operation'] ); }
+			else {
+				$after = $this->plan( $before, $config['operation'] );
+				if ( 'recalculate' === $config['operation']['operation'] ) {
+					$before['regular_display'] = $product->get_regular_price( 'edit' );
+					$before['sale_display'] = $product->get_sale_price( 'edit' );
+				}
+			}
 		} catch ( \Throwable $error ) { $status = 'error'; $message = $error->getMessage(); }
 		$data = array( 'status' => $status, 'before_data' => wp_json_encode( $before ), 'after_data' => wp_json_encode( $after ), 'message' => $message );
 		if ( $row ) { $result = $wpdb->update( $this->items, $data, array( 'id' => $row->id ) ); }
