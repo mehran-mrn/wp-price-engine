@@ -58,8 +58,8 @@
 		const kind = one( '[name="operation[operation]"]', form )?.value;
 		if ( kind ) {
 			one( '[data-discount-dates]', form ).hidden = ! kind.startsWith( 'discount' );
-			one( '[data-operation-value]', form ).hidden = [ 'round', 'clear_discount' ].includes( kind );
-			one( '[data-operation-scope]', form ).hidden = kind.startsWith( 'discount' ) || kind === 'clear_discount';
+			one( '[data-operation-value]', form ).hidden = [ 'recalculate', 'round', 'clear_discount' ].includes( kind );
+			one( '[data-operation-scope]', form ).hidden = kind.startsWith( 'discount' ) || kind === 'clear_discount' || kind === 'recalculate';
 			one( '[name="operation[end]"]', form ).required = kind.startsWith( 'discount' );
 		}
 		const profileKind = one( '[name="profile[kind]"]', form )?.value;

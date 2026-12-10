@@ -47,8 +47,8 @@ final class Price_Jobs {
 
 	public static function operation( array $raw ): array {
 		$kind = $raw['operation'] ?? 'percent';
-		if ( ! in_array( $kind, array( 'percent', 'fixed', 'round', 'discount_percent', 'discount_fixed', 'clear_discount' ), true ) ) { throw new \InvalidArgumentException( 'عملیات معتبر نیست.' ); }
-		$value = in_array( $kind, array( 'round', 'clear_discount' ), true ) ? 0 : Price_Number::parse( $raw['value'] ?? '', str_starts_with( $kind, 'discount' ) ? 0 : ( 'percent' === $kind ? -100 : -1000000000000 ), str_contains( $kind, 'percent' ) ? ( 'discount_percent' === $kind ? 100 : 1000 ) : 1000000000000 );
+		if ( ! in_array( $kind, array( 'recalculate', 'percent', 'fixed', 'round', 'discount_percent', 'discount_fixed', 'clear_discount' ), true ) ) { throw new \InvalidArgumentException( 'عملیات معتبر نیست.' ); }
+		$value = in_array( $kind, array( 'recalculate', 'round', 'clear_discount' ), true ) ? 0 : Price_Number::parse( $raw['value'] ?? '', str_starts_with( $kind, 'discount' ) ? 0 : ( 'percent' === $kind ? -100 : -1000000000000 ), str_contains( $kind, 'percent' ) ? ( 'discount_percent' === $kind ? 100 : 1000 ) : 1000000000000 );
 		$operation = array( 'operation' => $kind, 'value' => $value, 'scope' => in_array( $raw['scope'] ?? '', array( 'regular', 'sale', 'both' ), true ) ? $raw['scope'] : 'both', 'use_rounding' => ! empty( $raw['use_rounding'] ) || ! empty( $raw['use_rounding_rules'] ) || 'round' === $kind );
 		$operation += Pricing_Profiles::rounding( $raw );
 		$operation['rounding_rules'] = empty( $raw['use_rounding_rules'] ) ? array() : Pricing_Profiles::bands( (array) ( $raw['rounding_rules'] ?? array() ), 'rounding' );
@@ -115,6 +115,10 @@ final class Price_Jobs {
 
 	public function plan( array $before, array $operation ): array {
 		$kind = $operation['operation'];
+		if ( 'recalculate' === $kind ) {
+			if ( ! $before['dynamic'] ) { throw new \RuntimeException( 'بازسازی نرخ فقط برای محصول پویا است.' ); }
+			return array( 'regular' => $before['regular'], 'sale' => $before['sale'], 'start' => $before['start'], 'end' => $before['end'], 'current' => $before['current'], 'meta' => array() );
+		}
 		$meta = array();
 		$after = array( 'regular' => $before['regular'], 'sale' => $before['sale'], 'start' => $before['start'], 'end' => $before['end'] );
 		if ( '' === $before['regular'] ) { throw new \RuntimeException( 'محصول قیمت عادی ندارد.' ); }

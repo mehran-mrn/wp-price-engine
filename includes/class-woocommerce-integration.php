@@ -21,6 +21,8 @@ final class WooCommerce_Integration {
 	 * @return void
 	 */
 	public function register(): void {
+		add_filter( 'post_row_actions', array( $this, 'recalculate_link' ), 10, 2 );
+		add_action( 'woocommerce_variable_product_before_variations', array( $this, 'recalculate_button' ) );
 		add_filter( 'woocommerce_product_data_tabs', array( $this, 'product_tab' ) );
 		add_action( 'woocommerce_product_data_panels', array( $this, 'product_panel' ) );
 		add_action( 'woocommerce_admin_process_product_object', array( $this, 'save_product' ), 99 );
@@ -40,6 +42,21 @@ final class WooCommerce_Integration {
 		add_action( 'woocommerce_single_product_summary', array( $this, 'product_breakdown' ), 25 );
 	}
 
+	public function recalculate_link( array $actions, \WP_Post $post ): array {
+		if ( 'product' === $post->post_type && current_user_can( 'manage_woocommerce' ) && current_user_can( 'edit_post', $post->ID ) ) {
+			$product = wc_get_product( $post->ID );
+			if ( $product && ( $product->is_type( 'variable' ) || $this->pricing->config( $post->ID )['enabled'] ) ) {
+				$actions['mrnpe_recalculate'] = '<a href="' . esc_url( admin_url( 'admin.php?page=mrnpe-pricing-catalog&mrnpe_product=' . $post->ID ) ) . '">' . esc_html__( 'بازسازی قیمت MRN', 'mrn-gold-currency-pricing' ) . '</a>';
+			}
+		}
+		return $actions;
+	}
+
+	public function recalculate_button(): void {
+		global $post;
+		if ( ! $post || ! current_user_can( 'manage_woocommerce' ) || ! current_user_can( 'edit_post', $post->ID ) ) { return; }
+		echo '<p class="form-row form-row-full"><a class="button" href="' . esc_url( admin_url( 'admin.php?page=mrnpe-pricing-catalog&mrnpe_product=' . (int) $post->ID ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'بازسازی قیمت همین محصول و تنوع‌ها با نرخ فعلی', 'mrn-gold-currency-pricing' ) . '</a></p>';
+	}
 	/**
 	 * Add the dedicated product data tab.
 	 *
@@ -80,6 +97,7 @@ final class WooCommerce_Integration {
 				)
 			);
 			$this->profile_controls( (int) $post->ID, 'mrnpe_formula', $config );
+			$this->recalculate_button();
 			$this->render_formula_fields( (int) $post->ID, '', $config );
 			?>
 			<div class="mrnpe-formula-preview" data-mrnpe-preview>
