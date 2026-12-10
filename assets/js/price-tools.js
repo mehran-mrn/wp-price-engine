@@ -61,6 +61,9 @@
 			one( '[data-operation-value]', form ).hidden = [ 'recalculate', 'round', 'clear_discount' ].includes( kind );
 			one( '[data-operation-scope]', form ).hidden = kind.startsWith( 'discount' ) || kind === 'clear_discount' || kind === 'recalculate';
 			one( '[name="operation[end]"]', form ).required = kind.startsWith( 'discount' );
+				const rounding = one( '[data-operation-rounding]', form );
+				rounding.hidden = kind === 'recalculate';
+				all( 'input, select', rounding ).forEach( field => { field.disabled = kind === 'recalculate'; } );
 		}
 		const profileKind = one( '[name="profile[kind]"]', form )?.value;
 		if ( profileKind ) { one( '[data-profile-gold]', form ).hidden = profileKind !== 'gold'; one( '[data-profile-tiered]', form ).hidden = profileKind !== 'tiered'; }

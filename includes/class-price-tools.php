@@ -117,6 +117,7 @@ final class Price_Tools {
 		?>
 		<div class="wrap mrnpe-catalog" dir="rtl" data-price-workspace data-initial-tab="<?php echo esc_attr( $tab ); ?>">
 			<header class="mrnpe-catalog-hero"><div><span class="mrnpe-eyebrow">MRN / مدیریت قیمت</span><h1>قیمت‌ها، تحت کنترل شما</h1><p>انتخاب محصولات، بررسی نتیجه و اعمال تغییر؛ از یک فضای واحد.</p></div><a class="mrnpe-back" href="<?php echo esc_url( admin_url( 'admin.php?page=mrnpe-pricing' ) ); ?>">داشبورد نرخ‌ها ←</a></header>
+			<?php if ( isset( $_GET['mrnpe_product'] ) ) : ?><p class="mrnpe-catalog-hint">بازسازی محدود به محصول #<?php echo esc_html( absint( $_GET['mrnpe_product'] ) ); ?> و تنوع‌های پویای آن است. نرخ و فرمول فعلی در پیش‌نمایش بررسی می‌شوند؛ قیمتی تا تأیید شما تغییر نمی‌کند.</p><?php endif; ?>
 			<nav class="mrnpe-catalog-tabs" aria-label="ابزارهای قیمت"><button type="button" data-catalog-tab="bulk">تغییر گروهی و تخفیف</button><button type="button" data-catalog-tab="excel">لیست قیمت اکسل</button><button type="button" data-catalog-tab="profiles">الگوهای قیمت‌گذاری</button></nav>
 			<div class="mrnpe-catalog-notice" role="status" data-tools-notice hidden></div>
 			<section data-catalog-pane="bulk"><form data-tools-form="bulk" class="mrnpe-catalog-card">
@@ -129,7 +130,7 @@ final class Price_Tools {
 					<?php self::select_field( 'operation[scope]', 'اعمال روی', array( 'both' => 'هر دو قیمت عادی و ویژه', 'regular' => 'فقط قیمت عادی', 'sale' => 'فقط قیمت ویژه' ), 'both', 'data-operation-scope' ); ?>
 				</div>
 				<div class="mrnpe-catalog-grid" data-discount-dates hidden><label>شروع تخفیف<input type="datetime-local" name="operation[start]"><small>خالی یعنی شروع فوری؛ منطقهٔ زمانی: <?php echo esc_html( wp_timezone_string() ); ?></small></label><label>پایان تخفیف<input type="datetime-local" name="operation[end]"><small>تخفیف جدید جایگزین تخفیف قبلی می‌شود.</small></label></div>
-				<details class="mrnpe-catalog-details"><summary>گرد کردن قیمت و پایان دلخواه</summary><label class="mrnpe-inline-check"><input type="checkbox" name="operation[use_rounding]" value="1"> گرد کردن بعد از محاسبه</label><p class="mrnpe-catalog-hint">در عملیات تخفیف، قیمت عادی حفظ می‌شود و فقط قیمت ویژه گرد می‌شود.</p><?php self::rounding_fields( 'operation', array(), true ); ?></details>
+				<details class="mrnpe-catalog-details" data-operation-rounding><summary>گرد کردن قیمت و پایان دلخواه</summary><label class="mrnpe-inline-check"><input type="checkbox" name="operation[use_rounding]" value="1"> گرد کردن بعد از محاسبه</label><p class="mrnpe-catalog-hint">در عملیات تخفیف، قیمت عادی حفظ می‌شود و فقط قیمت ویژه گرد می‌شود.</p><?php self::rounding_fields( 'operation', array(), true ); ?></details>
 				<footer class="mrnpe-catalog-actions"><button class="mrnpe-catalog-primary" type="submit">بررسی و پیش‌نمایش تغییرات ←</button><span>در این مرحله قیمتی تغییر نمی‌کند.</span></footer>
 			</form></section>
 			<section data-catalog-pane="excel" hidden><div class="mrnpe-catalog-columns">
