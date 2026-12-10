@@ -33,7 +33,7 @@
 		const rows = one( '[data-job-rows]' ); rows.replaceChildren();
 		report.rows.forEach( row => {
 			const tr = document.createElement( 'tr' );
-			const values = [ '#' + row.id + ' · ' + ( row.before.name || '' ), money( row.before.regular ) + ' ← ' + money( row.after.regular ?? row.after.regular_price ), money( row.before.sale ) + ' ← ' + money( row.after.sale ?? row.after.sale_price ), row.message || labels[ row.status ] || row.status ];
+				const values = [ '#' + row.id + ' · ' + ( row.before.name || '' ), money( row.before.regular_display ?? row.before.regular ) + ' ← ' + money( row.after.regular ?? row.after.regular_price ), money( row.before.sale_display ?? row.before.sale ) + ' ← ' + money( row.after.sale ?? row.after.sale_price ), row.message || labels[ row.status ] || row.status ];
 			values.forEach( value => { const td = document.createElement( 'td' ); td.textContent = value; tr.append( td ); } );
 			if ( row.status === 'error' ) { tr.classList.add( 'is-error' ); }
 			rows.append( tr );
@@ -58,9 +58,12 @@
 		const kind = one( '[name="operation[operation]"]', form )?.value;
 		if ( kind ) {
 			one( '[data-discount-dates]', form ).hidden = ! kind.startsWith( 'discount' );
-			one( '[data-operation-value]', form ).hidden = [ 'round', 'clear_discount' ].includes( kind );
-			one( '[data-operation-scope]', form ).hidden = kind.startsWith( 'discount' ) || kind === 'clear_discount';
+			one( '[data-operation-value]', form ).hidden = [ 'recalculate', 'round', 'clear_discount' ].includes( kind );
+			one( '[data-operation-scope]', form ).hidden = kind.startsWith( 'discount' ) || kind === 'clear_discount' || kind === 'recalculate';
 			one( '[name="operation[end]"]', form ).required = kind.startsWith( 'discount' );
+				const rounding = one( '[data-operation-rounding]', form );
+				rounding.hidden = kind === 'recalculate';
+				all( 'input, select', rounding ).forEach( field => { field.disabled = kind === 'recalculate'; } );
 		}
 		const profileKind = one( '[name="profile[kind]"]', form )?.value;
 		if ( profileKind ) { one( '[data-profile-gold]', form ).hidden = profileKind !== 'gold'; one( '[data-profile-tiered]', form ).hidden = profileKind !== 'tiered'; }

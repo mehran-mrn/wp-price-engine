@@ -49,6 +49,9 @@ final class Plugin {
 
 		( new Scheduler( $this->providers, $this->pricing ) )->register();
 		( new Shortcodes( $this->assets ) )->register();
+		$local_rates = new Local_Rates( $this->assets, $this->pricing );
+		( new Rate_Calculator( $local_rates ) )->register();
+		if ( class_exists( 'GFForms' ) ) { ( new Gravity_Forms( $local_rates ) )->register(); }
 		( new Blocks() )->register();
 		( new REST_API( $this->assets, $this->providers ) )->register();
 			( new Price_Tools( $this->pricing, $this->assets ) )->register();

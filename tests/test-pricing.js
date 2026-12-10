@@ -27,3 +27,9 @@ assert.equal( math.dateInStore( '2026-12-09T12:00', 'Asia/Tehran' ), timestamp )
 assert.equal( math.dateInStore( '2026-12-09T12:00', '+03:30' ), timestamp );
 assert.equal( math.dateInStore( '', 'UTC' ), 0 );
 console.log( 'Pricing preview tests passed.' );
+require( '../assets/js/calculator.js' );
+const parse = globalThis.MRNRateCalculator.amount;
+assert.equal( parse( '۱٬۲۳۴٫۵' ), 1234.5 );
+assert.equal( parse( '۰' ), 0 );
+for ( const invalid of [ '', '-1', 'Infinity', '=1+2', '1,5', '12abc', '1e10', '1000000000001' ] ) { assert.equal( parse( invalid ), null ); }
+console.log( 'Public calculator input tests passed.' );

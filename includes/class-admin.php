@@ -427,6 +427,7 @@ final class Admin {
 		<section class="mrnpe-panel">
 			<div class="mrnpe-panel__head"><div><span class="mrnpe-kicker"><?php esc_html_e( 'مرجع کوتاه', 'mrn-gold-currency-pricing' ); ?></span><h2><?php esc_html_e( 'نمایش یک مقدار', 'mrn-gold-currency-pricing' ); ?></h2></div></div>
 			<div class="mrnpe-reference"><code>[mrnpe_rate symbol="GOLD_18K_IRT" decimals="0"]</code><p><?php esc_html_e( 'برای استفاده داخل تیتر، متن، جدول‌ساز یا قالب محصول.', 'mrn-gold-currency-pricing' ); ?></p></div>
+			<div class="mrnpe-reference"><code>[mrnpe_calculator symbols="USD_IRT,GOLD_18K_IRT" currency="IRT"]</code><p><?php esc_html_e( 'ماشین‌حساب تعاملی نرخ ارز و وزن طلا برای بازدیدکنندگان؛ نرخ‌ها از حافظهٔ محلی سایت خوانده می‌شوند.', 'mrn-gold-currency-pricing' ); ?></p></div>
 		</section>
 		<?php
 	}

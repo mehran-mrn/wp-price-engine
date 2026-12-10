@@ -68,6 +68,21 @@ $id = run_job( $jobs, 'bulk', $default_filters + array( 'pricing' => 'currency',
 $id = run_job( $jobs, 'bulk', array( 'include' => (string) $d, 'pricing' => 'dynamic' ), array( 'operation' => 'percent', 'value' => 10 ) ); apply_job( $jobs, $id ); close_price( 242, $pricing->calculate( $d )['regular'], 'Dynamic increase stored in formula' );
 $wpdb->update( $wpdb->prefix . 'mrnpe_assets', array( 'value' => 200 ), array( 'id' => $usd ) );
 close_price( 484, $pricing->calculate( $d )['regular'], 'Increase survives exchange-rate refresh' );
+$id = run_job( $jobs, 'bulk', array( 'include' => (string) $d, 'pricing' => 'dynamic' ), array( 'operation' => 'recalculate' ) );
+verify( ( $jobs->report( $id )['counts']['pending'] ?? 0 ) === 1, 'Scoped recalculation previews only the selected product' );
+close_price( 242, (float) $jobs->report( $id )['rows'][0]['before']['regular_display'], 'Recalculation preview shows the old stored price' );
+close_price( 484, (float) $jobs->report( $id )['rows'][0]['after']['regular'], 'Recalculation preview shows the newly calculated price' );
+apply_job( $jobs, $id );
+close_price( 484, (float) wc_get_product( $d )->get_regular_price( 'edit' ), 'Scoped recalculation persists the current rate' );
+close_price( 1100, (float) wc_get_product( $a )->get_regular_price( 'edit' ), 'Scoped recalculation leaves unrelated products unchanged' );
+$id = run_job( $jobs, 'bulk', array( 'include' => (string) $a ), array( 'operation' => 'recalculate' ) );
+verify( ( $jobs->report( $id )['counts']['error'] ?? 0 ) === 1, 'Static product cannot be recalculated as a dynamic formula' );
+foreach ( $variations as $index => $variation_id ) { update_post_meta( $variation_id, '_mrnpe_enabled', 'yes' ); update_post_meta( $variation_id, '_mrnpe_profile_id', 'qa-dollar' ); update_post_meta( $variation_id, '_mrnpe_quantity', 2 + $index ); }
+$id = run_job( $jobs, 'bulk', array( 'include' => (string) $parent_id, 'pricing' => 'dynamic' ), array( 'operation' => 'recalculate' ) );
+verify( ( $jobs->report( $id )['counts']['pending'] ?? 0 ) === 2, 'Scoped parent recalculation includes both dynamic variations' );
+apply_job( $jobs, $id );
+close_price( 440, (float) wc_get_product( $variations[0] )->get_regular_price( 'edit' ), 'Scoped variation uses the current rate' );
+close_price( 440, (float) wc_get_product( $parent_id )->get_variation_price( 'min' ), 'Scoped recalculation synchronizes parent price cache' );
 $start = wp_date( 'Y-m-d\TH:i', time() + 600 ); $end = wp_date( 'Y-m-d\TH:i', time() + 1200 );
 $id = run_job( $jobs, 'bulk', array( 'include' => (string) $b ), array( 'operation' => 'discount_percent', 'value' => 20, 'start' => $start, 'end' => $end, 'use_rounding' => 1, 'rounding_mode' => 'nearest', 'rounding_step' => 1000 ) ); apply_job( $jobs, $id );
 close_price( 2500, (float) wc_get_product( $b )->get_regular_price( 'edit' ), 'Promotion rounding preserves regular price' );

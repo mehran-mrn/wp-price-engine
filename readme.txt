@@ -1,11 +1,11 @@
 === MRN Gold & Currency Pricing for WooCommerce ===
 Contributors: mrnwp
-Tags: gold price, exchange rates, dynamic pricing, woocommerce, iran
+Tags: automatic pricing, bulk price editor, gold price, exchange rates, woocommerce
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -14,6 +14,8 @@ Gold, coin and US dollar exchange rates for Iranian websites, with Persian rate 
 == Description ==
 
 MRN Gold & Currency Pricing displays gold prices, coin prices and currency exchange rates on Persian websites and uses those rates to update WooCommerce product prices. It is designed for Iranian shops that price goods in rial or toman using a gold rate, the US dollar exchange rate or another configured asset.
+
+Automate WooCommerce product pricing from dollar costs or gold weight, increase or decrease prices in bulk, schedule discounts, and export or import an Excel price list. Keep ordinary products separate from products linked to gold and exchange rates, and preview catalog changes before applying them.
 
 The administration interface is in Persian with RTL layouts. Use a shortcode or Gutenberg block to add a gold and currency rate board to a page. The included guide-fa.txt explains setup, pricing formulas and provider settings in Persian.
 
@@ -26,9 +28,16 @@ The administration interface is in Persian with RTL layouts. Use a shortcode or 
 * Manual rates, API providers, custom JSON and selected HTML rate sources.
 * Scheduled refresh and administrator-triggered refresh; visitors read locally cached rates.
 * Simple and variable WooCommerce product formulas, percentage and fixed adjustments, multipliers and rounding.
+* Reusable gold pricing profiles with weight, making charges and profit; tiered dollar pricing with a different multiplier for each dollar-cost band.
+* Bulk price increases and decreases, filtered by category, price range, product type, pricing method, profile or product IDs; exclude dynamic gold and currency products.
+* Scheduled discounts, configurable rounding direction and step, custom price endings and rounding bands.
+* Excel XLSX price-list export and import with a preview, concurrent-edit checks and resumable processing.
+* Recalculate one product and its dynamic variations from the product list or editor.
 * Rial and toman conversion, and currency conversion using locally stored rate pairs.
 * Cart price locks and order rate snapshots.
 * Cards, tables and ticker rate boards with shortcodes and a Gutenberg block.
+* Public gold and currency calculator using cached rates, Persian input and rial/toman conversion.
+* Optional per-form Gravity Forms integration with server-supplied rate fields and saved entry rate snapshots.
 * Last-known rates on provider errors and configurable stale-rate handling.
 
 = Gold, coin and exchange-rate boards =
@@ -40,6 +49,18 @@ Display selected assets such as 18-karat gold, gold coins, USD and EUR in a tabl
 Choose a rate for a simple product or a variation and set its quantity, multiplier, percentage adjustment, fixed adjustment and rounding. A gold shop can calculate a product from its weight and configured gold rate. A shop with dollar-based costs can calculate its toman price from a USD rate and its own pricing adjustments. No product price is invented by the plugin; configure the formula and the rate source for the shop.
 
 The plugin also supports a cart price lock and records the rate used in an order item. Rates are refreshed on a schedule or by an administrator, and stored product prices are updated for WooCommerce sorting and price filters.
+
+= Bulk pricing, discounts and Excel price lists =
+
+Use the catalog workspace to select ordinary or dynamic products, narrow the selection by categories and current price, and preview a percentage or fixed price change. For example, increase ordinary products in one category by 10% while excluding all dollar-linked and gold-linked products. Apply a timed promotion to the same selection, with optional rounding. Export a real XLSX workbook, edit its new-price columns and import it to review the resulting changes. Dynamic products retain their pricing formulas.
+
+= Gold and currency calculator =
+
+Add `[mrnpe_calculator symbols="USD_IRT,GOLD_18K_IRT" currency="IRT"]` to a page. Use the actual asset symbols configured in your site. Multiple calculators work independently and accept Persian digits. The estimate shows the cached rate, its update time and a stale-rate warning; it excludes product making charges, profit, tax and discounts.
+
+= Gravity Forms =
+
+When Gravity Forms 2.5 or later is installed, enable MRN rates separately in each form's settings. Use `{mrnpe_rate:USD_IRT}` in supported merge-tag contexts, or enable dynamic population on a number, text or hidden field with parameter `mrnpe_rate_USD_IRT`. Rates use the store currency. Rate fields are set from the server before validation; missing rates block those fields. Entry snapshots keep later notifications tied to the submitted rate. This integration does not contact an external service or install Gravity Forms.
 
 External providers are disabled on new installations. An administrator must configure and enable each provider. Manual rates do not need an external service. Service fees, quotas, credentials and data reuse permissions depend on the selected provider; local plugin features do not have a license gate.
 
@@ -329,6 +350,13 @@ Bonbast, Hamyar Android, Metals Live, OK-EX.io, Parsijoo, Persian API, Taban Goh
 3. A Persian rate board displayed on a site with sample data.
 
 == Changelog ==
+
+= 1.6.0 =
+* Add a cached gold and currency calculator with Persian-number input and independent shortcode instances.
+* Add per-product dynamic price recalculation with preview and bounded processing.
+* Add optional per-form Gravity Forms rate fields, merge tags and historical entry snapshots.
+* Expand directory descriptions for automatic pricing, bulk editing, scheduled discounts and Excel price lists.
+
 
 = 1.5.1 =
 * Add a WordPress dashboard card for the latest locally stored USD and 18-karat gold rates, with toman conversion, timestamps and stale-rate notices.

@@ -52,7 +52,7 @@ $forbidden = @(
 	'http://(?:api\.|[a-z0-9.-]+/api/)'
 )
 
-foreach ($testName in @('test-price-rules.php', 'test-price-workbook.php')) {
+foreach ($testName in @('test-price-rules.php', 'test-price-workbook.php', 'test-rate-integrations.php')) {
 	& php (Join-Path $pluginRoot "tests/$testName")
 	if ($LASTEXITCODE -ne 0) { $errors.Add("Failed: $testName") }
 }
