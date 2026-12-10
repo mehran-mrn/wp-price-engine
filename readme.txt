@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -329,6 +329,11 @@ Bonbast, Hamyar Android, Metals Live, OK-EX.io, Parsijoo, Persian API, Taban Goh
 3. A Persian rate board displayed on a site with sample data.
 
 == Changelog ==
+
+= 1.5.1 =
+* Add a WordPress dashboard card for the latest locally stored USD and 18-karat gold rates, with toman conversion, timestamps and stale-rate notices.
+* Add a support and suggestions page linking to the MRNWP discussion, plus dashboard, plugin screen and plugin-list support links.
+
 
 = 1.5.0 =
 * New Persian catalog pricing workspace with previews, progress and per-product reports.

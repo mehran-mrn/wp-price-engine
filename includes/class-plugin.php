@@ -61,6 +61,7 @@ final class Plugin {
 		}
 
 		if ( is_admin() ) {
+			( new Dashboard( $this->assets ) )->register();
 			( new Admin( $this->assets, $this->providers, $this->database, $this->pricing ) )->register();
 		}
 
