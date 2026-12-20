@@ -65,6 +65,19 @@ final class Admin {
 		add_submenu_page( self::PAGE, __( 'منابع داده', 'mrn-gold-currency-pricing' ), __( 'منابع داده', 'mrn-gold-currency-pricing' ), $capability, self::PAGE . '-sources', array( $this, 'render' ) );
 		add_submenu_page( self::PAGE, __( 'نمایش در سایت', 'mrn-gold-currency-pricing' ), __( 'نمایش در سایت', 'mrn-gold-currency-pricing' ), $capability, self::PAGE . '-display', array( $this, 'render' ) );
 		add_submenu_page( self::PAGE, __( 'تنظیمات و ابزارها', 'mrn-gold-currency-pricing' ), __( 'تنظیمات', 'mrn-gold-currency-pricing' ), $capability, self::PAGE . '-settings', array( $this, 'render' ) );
+		add_submenu_page(
+			'mrnpe-pricing',
+			'پشتیبانی',
+			'پشتیبانی',
+			'manage_options',
+			'mrnpe-pricing-support',
+			function () {
+				echo '<div class="wrap mrnpe-admin" dir="rtl">';
+				$this->render_header( 'support' );
+				do_action( 'mrns_render_nerkh' );
+				echo '</div>';
+			}
+		);
 	}
 
 
@@ -179,6 +192,7 @@ final class Admin {
 			'display'   => array( self::PAGE . '-display', __( 'نمایش در سایت', 'mrn-gold-currency-pricing' ) ),
 			'settings'  => array( self::PAGE . '-settings', __( 'تنظیمات', 'mrn-gold-currency-pricing' ) ),
 			'catalog'   => array( self::PAGE . '-catalog', __( 'قیمت محصولات', 'mrn-gold-currency-pricing' ) ),
+			'support'   => array( self::PAGE . '-support', 'پشتیبانی' ),
 		);
 		?>
 		<header class="mrnpe-admin__hero">
