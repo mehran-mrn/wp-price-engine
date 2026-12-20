@@ -3,7 +3,7 @@
  * Plugin Name:       MRN Gold & Currency Pricing for WooCommerce
  * Plugin URI:        https://mrnwp.ir/mrnnerkh
  * Description:       Gold, coin and US dollar exchange rates for Iranian websites, with Persian rate boards and automatic WooCommerce product pricing.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MRNPE_VERSION', '1.6.0' );
+define( 'MRNPE_VERSION', '1.7.0' );
 define( 'MRNPE_FILE', __FILE__ );
 define( 'MRNPE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MRNPE_URL', plugin_dir_url( __FILE__ ) );
@@ -40,3 +40,7 @@ function mrnpe_plugin(): \MRNPE\Price_Engine\Plugin {
 }
 
 add_action( 'plugins_loaded', 'mrnpe_plugin', 5 );
+
+if ( is_admin() ) {
+    ( require __DIR__ . '/includes/mrn-support/boot.php' )( __FILE__, 'mrnpe-pricing', 'nerkh', 'نرخ', 'https://mrnwp.ir/mrnnerkh/' );
+}
