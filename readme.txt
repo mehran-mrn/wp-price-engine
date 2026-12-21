@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -351,9 +351,12 @@ Bonbast, Hamyar Android, Metals Live, OK-EX.io, Parsijoo, Persian API, Taban Goh
 
 == Optional MRNWP support service ==
 
-Administrators can request a private ticket at [MRNWP](https://mrnwp.ir/support/). Requesting a sign-in code sends email and product to MRNWP. Guest submission needs no code. Submitting sends the displayed account email, name, site URL, messages and software versions for troubleshooting. Verified inboxes reconnect within the same tab for up to one hour. Confirming the email link connects the ticket to the existing MRNWP account or creates a subscriber account. Checking public notices sends the product identifier. Automatic notice checks occur only when opted in on the support screen in this browser. The service receives the browser IP for these requests. No connection is needed for normal operation. [Privacy](https://mrnwp.ir/privacy/)
+Administrators can submit tickets without an email code. Submission sends the administrator name, email, site URL, product, subject and message to [MRNWP](https://mrnwp.ir/support/). Conversations and private ticket keys are stored in the site database and shared by site administrators. Opening or replying to a ticket contacts MRNWP only for that conversation. The list and search are local. Notice checks send the product identifier and automatic checks are opt-in. MRNWP receives the server IP. This service is optional. [Privacy](https://mrnwp.ir/privacy/)
 
 == Changelog ==
+
+= 1.9.0 =
+* Submit tickets without email verification, search local conversations and refresh individual threads. Removed software version reporting.
 
 = 1.8.0 =
 * Redesigned support inbox with search, filters and unread replies.
